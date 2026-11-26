@@ -1,0 +1,246 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Dashboard Alpaca Andina</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: filtros arriba, 4 tarjetas, tendencia + barras, tabla de KPIs, lectura con acciones (como slide 13/18) */
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --ink:#1d1c1a; --muted:#6a6761; --line:#e4e1da; --grid:#ece9e2;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600;
+  --good:#12803a; --bad:#c62f2f; --accent:#257de0;
+  --font-body:'Inter',system-ui,sans-serif; --font-head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141413; --surface:#1d1c1a; --ink:#efede8; --muted:#a29e96; --line:#34322e; --grid:#2a2825;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --good:#3fbf6a; --bad:#ec6263; --accent:#338ced; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141413; --surface:#1d1c1a; --ink:#efede8; --muted:#a29e96; --line:#34322e; --grid:#2a2825;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --good:#3fbf6a; --bad:#ec6263; --accent:#338ced; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.45;
+  padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--font-head);margin:0;text-wrap:balance}
+h1{font-size:26px;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:700}
+.sub{color:var(--muted);margin:4px 0 0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl>label,.ctl>span.l{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
+.chip[aria-pressed="false"]{opacity:.5}
+.chip[aria-pressed="false"] i{background:transparent;box-shadow:inset 0 0 0 2px var(--c)}
+.btn{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card .v{font-family:var(--font-head);font-size:30px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.card .d{margin-top:4px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.d .up{color:var(--good);font-weight:600}.d .dn{color:var(--bad);font-weight:600}.d .nt{color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+.chart{position:relative;margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12.5px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:3px;border-radius:2px;background:var(--c)}
+svg text{fill:var(--muted);font-family:var(--font-body);font-size:11px}
+svg .lbl{fill:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.14);font-size:12px;min-width:150px;z-index:5;font-variant-numeric:tabular-nums}
+.tip b{display:block;margin-bottom:4px}.tip div{display:flex;justify-content:space-between;gap:14px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:500}
+tr.tot td{font-weight:600;border-bottom:0}
+td i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+.note{color:var(--muted);font-size:12px;margin:10px 0 0}
+.find td,.find th{white-space:normal;text-align:left;vertical-align:top;min-width:150px}
+.find td:first-child{min-width:260px}
+.find td strong{font-weight:600}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin-bottom:6px}
+.pill.bad{color:var(--bad);border-color:var(--bad)}.pill.good{color:var(--good);border-color:var(--good)}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+@media (max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.card .v{font-size:24px}select{min-width:120px}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Alpaca Andina · Resultados de marketing</h1>
+    <p class="sub">Tienda online de prendas de alpaca · 12 semanas (31 ago – 22 nov 2026) · 4 canales · montos en soles (S/)</p>
+  </header>
+
+  <section class="panel controls" aria-label="Filtros">
+    <div class="ctl"><label for="from">Desde (semana)</label><select id="from"></select></div>
+    <div class="ctl"><label for="to">Hasta (semana)</label><select id="to"></select></div>
+    <div class="ctl"><span class="l">Período rápido</span>
+      <div class="chips"><button class="btn" data-p="12">Todo</button><button class="btn" data-p="8">Últimas 8</button><button class="btn" data-p="4">Últimas 4</button></div></div>
+    <div class="ctl"><span class="l">Canal</span><div class="chips" id="chips"></div></div>
+  </section>
+
+  <section class="cards" id="cards" aria-label="Indicadores principales"></section>
+
+  <section class="row">
+    <div class="panel"><h2>Conversiones por semana</h2>
+      <div class="chart" id="line"></div><div class="legend" id="lleg"></div></div>
+    <div class="panel"><h2>Ingresos por canal (S/)</h2>
+      <div class="chart" id="bars"></div></div>
+  </section>
+
+  <section class="panel"><h2>KPIs por canal</h2>
+    <div class="scroll" style="margin-top:8px"><table id="tbl"></table></div>
+    <p class="note" id="tnote"></p></section>
+
+  <section class="panel"><h2>Qué dice el dashboard: hallazgo → causa → acción → KPI</h2>
+    <p class="note" style="margin:4px 0 10px">Lectura del período completo (12 semanas), aplicando las 5 preguntas: contra el período anterior, tendencia, segmentación por canal y anomalías.</p>
+    <div class="scroll"><table class="find">
+      <thead><tr><th>Hallazgo en el dashboard</th><th>Posible causa</th><th>Acción</th><th>KPI para medir</th></tr></thead>
+      <tbody>
+      <tr><td><span class="pill bad">Anomalía</span><br><strong>Semana del 2-nov: conversiones 36 (promedio previo: 80) e ingresos S/ 6,514 (promedio previo: S/ 14,546).</strong> Los clics se mantuvieron (2,971) y cayó la tasa de conversión de 2.6 % a 1.2 %, en los 4 canales, también en Orgánico y Email.</td>
+        <td>Falla en la web o en el pago. Afecta incluso a canales sin inversión, así que no es un problema de anuncios. Se recuperó el 9-nov (103 conversiones).</td>
+        <td>Revisar checkout, velocidad y registros de la semana del 2-nov. Alertar si la conversión diaria baja de 2 %. Estimado no vendido: cerca de S/ 8,000.</td>
+        <td>Tasa de conversión (conversiones / clics)</td></tr>
+      <tr><td><span class="pill bad">Tendencia</span><br><strong>El CTR de Meta Ads cae 6 semanas seguidas</strong> (1.66 % el 5-oct → 1.15 % el 16-nov). Su CPA subió de S/ 46.6 a S/ 68.9 y su ROAS es 3.3 frente a 6.3 de Google Ads.</td>
+        <td>Fatiga creativa: las impresiones y la inversión crecen, pero el público ve el mismo anuncio y hace menos clic.</td>
+        <td>Renovar creativos (nuevos formatos y testimonios) y limitar el presupuesto de Meta hasta que el CTR se recupere.</td>
+        <td>CTR de Meta en 7 días, luego CPA</td></tr>
+      <tr><td><span class="pill good">Oportunidad</span><br><strong>Google Ads es el canal pagado más rentable:</strong> ROAS 6.3 y CPA S/ 28.4, con CTR estable cerca de 5 % durante las 12 semanas. Genera 40 % de los ingresos totales.</td>
+        <td>Búsqueda con intención de compra y anuncios sin desgaste. Hay margen mientras el CPA se mantenga.</td>
+        <td>Subir 20 % su presupuesto, quitado en parte a Meta, y vigilar que el CPA no pase de S/ 32.</td>
+        <td>ROAS y CPA de Google Ads</td></tr>
+      <tr><td><span class="pill good">Crecimiento</span><br><strong>Email crece semana a semana:</strong> ingresos de S/ 2,076 a S/ 4,526 (+118 %) y correos entregados de 2,852 a 6,428, con costo de inversión 0. Ya aporta 19 % de los ingresos.</td>
+        <td>Base de clientes fiel y más envíos: cada clic de correo deja cerca de S/ 11 de forma estable.</td>
+        <td>Más envíos segmentados y captar suscriptores (formulario en la web, descuento de bienvenida).</td>
+        <td>Ingresos por email y correos entregados</td></tr>
+      </tbody></table></div>
+    <p class="note">Orgánico (SEO) se mantiene estable (S/ 3,712 → S/ 4,417; 28 % de los ingresos): no hay acción urgente, solo seguimiento.</p>
+  </section>
+</div>
+
+<script>
+const CH=[{n:'Google Ads',c:'var(--s1)',paid:1},{n:'Meta Ads',c:'var(--s2)',paid:1},{n:'Orgánico (SEO)',c:'var(--s3)',paid:0},{n:'Email',c:'var(--s4)',paid:0}];
+const W=["2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16"];           // inicio de cada semana (lunes)
+const D=[[0,0,16640,829,776.49,27,4777.22],[0,1,62266,1041,512.61,11,1925.16],[0,2,28334,843,0.0,20,3712.14],[0,3,2852,183,0.0,11,2076.02],[1,0,16557,832,777.15,30,5590.42],[1,1,62573,1050,577.2,11,2040.6],[1,2,31759,928,0.0,22,4086.06],[1,3,3034,192,0.0,12,2211.81],[2,0,17002,892,834.32,30,5252.44],[2,1,62355,1004,494.49,11,1983.49],[2,2,31568,938,0.0,23,4080.2],[2,3,3394,219,0.0,13,2229.78],[3,0,18656,993,885.51,34,5831.1],[3,1,62187,1104,589.89,12,2112.35],[3,2,33156,949,0.0,23,4040.3],[3,3,3649,227,0.0,14,2568.52],[4,0,17344,920,873.27,32,6022.95],[4,1,64793,1076,572.63,12,2148.6],[4,2,32104,958,0.0,25,4696.66],[4,3,3918,253,0.0,15,2831.77],[5,0,17714,943,882.88,34,6398.46],[5,1,64395,1066,546.72,12,2130.76],[5,2,30402,907,0.0,22,3849.3],[5,3,3720,229,0.0,14,2451.17],[6,0,18193,917,832.6,33,5759.84],[6,1,58879,935,523.32,11,1921.47],[6,2,33952,1063,0.0,26,4738.06],[6,3,4038,258,0.0,16,2995.29],[7,0,20444,1018,900.17,33,6142.22],[7,1,60016,896,536.83,10,1796.31],[7,2,31177,926,0.0,23,4203.33],[7,3,4293,294,0.0,18,3337.08],[8,0,19756,1041,977.97,33,5693.36],[8,1,64972,936,615.4,11,2011.8],[8,2,33166,982,0.0,23,4309.65],[8,3,4511,277,0.0,16,2961.3],[9,0,19358,965,870.76,14,2583.04],[9,1,58281,721,456.95,4,718.42],[9,2,32111,1006,0.0,11,1916.35],[9,3,4425,279,0.0,7,1296.43],[10,0,25084,1245,1193.36,45,7964.34],[10,1,77183,916,611.08,10,1854.15],[10,2,33848,986,0.0,26,4900.74],[10,3,5756,352,0.0,22,3918.75],[11,0,26012,1295,1197.57,42,7485.45],[11,1,77761,894,688.91,10,1880.42],[11,2,33948,1002,0.0,24,4417.11],[11,3,6428,419,0.0,26,4525.56]];            // [semana, canal, impresiones, clics, inversión, conversiones, ingresos]
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fd=(s,y)=>{const [a,m,d]=s.split('-');return +d+' '+MES[+m-1]+(y?' '+a:'')};
+const endOf=s=>{const t=new Date(s+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+6);return t.toISOString().slice(0,10)};
+const n0=v=>Math.round(v).toLocaleString('en-US'), n2=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const S=v=>'S/ '+n0(v), S2=v=>'S/ '+n2(v), pc=v=>(v*100).toFixed(2)+' %';
+const st={from:0,to:11,on:[true,true,true,true]};
+const $=id=>document.getElementById(id);
+
+// controles
+function fillSel(){['from','to'].forEach(id=>{$(id).innerHTML=W.map((w,i)=>`<option value="${i}">${fd(w)} – ${fd(endOf(w))}</option>`).join('')});}
+fillSel();
+$('chips').innerHTML=CH.map((c,i)=>`<button class="chip" style="--c:${c.c}" aria-pressed="true" data-i="${i}"><i></i>${c.n}</button>`).join('');
+$('from').onchange=e=>{st.from=+e.target.value;if(st.to<st.from)st.to=st.from;sync();render()};
+$('to').onchange=e=>{st.to=+e.target.value;if(st.from>st.to)st.from=st.to;sync();render()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=+b.dataset.p;st.to=11;st.from=12-k;sync();render()});
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;
+  if(st.on.filter(Boolean).length===1&&st.on[i])return; st.on[i]=!st.on[i];sync();render()};
+function sync(){$('from').value=st.from;$('to').value=st.to;
+  document.querySelectorAll('.chip').forEach((b,i)=>b.setAttribute('aria-pressed',st.on[i]));
+  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',st.to===11&&st.from===12-b.dataset.p));}
+
+// agregados
+function agg(a,b,ch){const r={imp:0,cl:0,inv:0,cv:0,ing:0};
+  for(const x of D){if(x[0]<a||x[0]>b||!ch(x[1]))continue;r.imp+=x[2];r.cl+=x[3];r.inv+=x[4];r.cv+=x[5];r.ing+=x[6];}return r;}
+const sel=i=>st.on[i], paidSel=i=>st.on[i]&&CH[i].paid;
+const dv=(a,b)=>b>0?a/b:null;
+
+function delta(cur,prev,fmt,neutral,abs){
+  if(prev==null||cur==null||prev===0)return '<span>sin período previo</span>';
+  const p=abs?cur-prev:(cur-prev)/prev, up=p>=0;
+  const t=abs?(up?'+':'−')+Math.abs(p).toFixed(2):(up?'+':'−')+Math.abs(p*100).toFixed(0)+' %';
+  const cls=neutral?'nt':(up?'up':'dn');
+  return `<span class="${cls}">${up?'▲':'▼'} ${t}</span> vs. período anterior`;}
+
+function cards(){
+  const n=st.to-st.from+1, pa=st.from-n, pb=st.from-1, hasP=pa>=0;
+  const cur=agg(st.from,st.to,sel), pr=hasP?agg(pa,pb,sel):null;
+  const cp=agg(st.from,st.to,paidSel), pp=hasP?agg(pa,pb,paidSel):null;
+  const roas=cp.inv>0?cp.ing/cp.inv:null, roasP=hasP&&pp.inv>0?pp.ing/pp.inv:null;
+  const items=[
+   ['Ingresos',S(cur.ing),delta(cur.ing,hasP?pr.ing:null)],
+   ['Inversión',S(cur.inv),cur.inv>0?delta(cur.inv,hasP?pr.inv:null,0,true):'<span>canal sin inversión</span>'],
+   ['Conversiones',n0(cur.cv),delta(cur.cv,hasP?pr.cv:null)],
+   ['ROAS (Google + Meta)',roas==null?'—':roas.toFixed(2),roas==null?'<span>selecciona Google o Meta</span>':(delta(roas,roasP,0,0,1).replace('vs. período anterior','vs. anterior'))]];
+  $('cards').innerHTML=items.map(i=>`<div class="panel card"><div class="k">${i[0]}</div><div class="v">${i[1]}</div><div class="d">${i[2]}</div></div>`).join('');
+}
+
+// tooltip
+function tip(el,html,x,y){let t=el.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';el.appendChild(t)}
+  t.innerHTML=html;t.hidden=false;const w=el.clientWidth;t.style.left=Math.min(Math.max(4,x+14),w-t.offsetWidth-4)+'px';t.style.top=Math.max(0,y-t.offsetHeight-8)+'px';}
+const hide=el=>{const t=el.querySelector('.tip');if(t)t.hidden=true};
+
+function line(){
+  const el=$('line'), ws=[];for(let i=st.from;i<=st.to;i++)ws.push(i);
+  const idx=CH.map((c,i)=>i).filter(sel);
+  const series=idx.map(i=>({i,v:ws.map(w=>{const x=D.find(r=>r[0]===w&&r[1]===i);return x[5]})}));
+  const max=Math.max(...series.flatMap(s=>s.v),1), top=Math.ceil(max/10)*10||10;
+  const Wd=Math.max(280,el.clientWidth), H=290, m={l:34,r:26,t:14,b:30}, pw=Wd-m.l-m.r, ph=H-m.t-m.b;
+  const X=k=>m.l+(ws.length===1?pw/2:k*pw/(ws.length-1)), Y=v=>m.t+ph-v/top*ph;
+  let g='';const step=top<=40?10:top<=100?20:50;
+  for(let v=0;v<=top;v+=step)g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const every=Math.ceil(ws.length/(Wd<500?4:8));
+  ws.forEach((w,k)=>{if(k%every===0||k===ws.length-1)g+=`<text x="${X(k)}" y="${H-8}" text-anchor="${k===ws.length-1&&ws.length>1?'end':'middle'}">${fd(W[w])}</text>`});
+  series.forEach(s=>{const pts=s.v.map((v,k)=>`${X(k)},${Y(v)}`).join(' ');
+    g+=`<polyline points="${pts}" fill="none" stroke="${CH[s.i].c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const lk=s.v.length-1; g+=`<circle cx="${X(lk)}" cy="${Y(s.v[lk])}" r="4" fill="${CH[s.i].c}" stroke="var(--surface)" stroke-width="2"/>`;});
+  // anotación de la caída del 2-nov
+  const k2=ws.indexOf(9); if(k2>=0&&idx.length)g+=`<text x="${X(k2)-8}" y="${m.t+10}" text-anchor="end" style="fill:var(--bad)">2-nov: caída en todos los canales ▼</text>`;
+  g+=`<line id="xh" y1="${m.t}" y2="${m.t+ph}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><g id="dots"></g>`;
+  el.innerHTML=`<svg width="${Wd}" height="${H}" role="img" aria-label="Conversiones por semana por canal">${g}<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" id="hit"/></svg>`;
+  $('lleg').innerHTML=idx.map(i=>`<span style="--c:${CH[i].c}"><i></i>${CH[i].n}</span>`).join('');
+  const svg=el.querySelector('svg'),hit=svg.querySelector('#hit'),xh=svg.querySelector('#xh'),dots=svg.querySelector('#dots');
+  hit.onpointermove=e=>{const r=svg.getBoundingClientRect(), px=e.clientX-r.left;
+    let k=ws.length===1?0:Math.round((px-m.l)/pw*(ws.length-1));k=Math.max(0,Math.min(ws.length-1,k));
+    xh.setAttribute('x1',X(k));xh.setAttribute('x2',X(k));xh.setAttribute('visibility','visible');
+    dots.innerHTML=series.map(s=>`<circle cx="${X(k)}" cy="${Y(s.v[k])}" r="4.5" fill="${CH[s.i].c}" stroke="var(--surface)" stroke-width="2"/>`).join('');
+    const tot=series.reduce((a,s)=>a+s.v[k],0);
+    tip(el,`<b>${fd(W[ws[k]],1)} – ${fd(endOf(W[ws[k]]))}</b>`+series.map(s=>`<div><span><i style="--c:${CH[s.i].c}"></i>${CH[s.i].n}</span><span>${s.v[k]}</span></div>`).join('')+(series.length>1?`<div style="margin-top:3px;border-top:1px solid var(--line);padding-top:3px"><span>Total</span><b style="margin:0">${tot}</b></div>`:''),X(k),e.clientY-r.top);};
+  hit.onpointerleave=()=>{xh.setAttribute('visibility','hidden');dots.innerHTML='';hide(el)};
+}
+
+function bars(){
+  const el=$('bars'), rows=CH.map((c,i)=>({i,c,ing:agg(st.from,st.to,j=>j===i).ing})).filter(r=>sel(r.i)).sort((a,b)=>b.ing-a.ing);
+  const tot=rows.reduce((a,r)=>a+r.ing,0), max=Math.max(...rows.map(r=>r.ing),1);
+  const Wd=Math.max(260,el.clientWidth), bh=26, gap=18, m={l:0,r:0,t:6}, H=m.t+rows.length*(bh+gap+16);
+  let g='';
+  rows.forEach((r,k)=>{const y=m.t+k*(bh+gap+16), w=Math.max(2,(Wd-m.l-m.r)*r.ing/max*0.98);
+    g+=`<text x="0" y="${y+11}" class="lbl" style="font-size:12px">${r.c.n}</text>
+    <path d="M0 ${y+16} h${w-4} a4 4 0 0 1 4 4 v${bh-8} a4 4 0 0 1 -4 4 h-${w-4} z" fill="${r.c.c}" data-k="${k}" class="bar"/>`;
+    const lab=`${S(r.ing)} · ${tot?Math.round(r.ing/tot*100):0} %`, inside=w>150;
+    g+=`<text x="${inside?w-8:w+8}" y="${y+16+bh/2+4}" text-anchor="${inside?'end':'start'}" class="lbl" style="${inside?'fill:#111;font-weight:600':''}">${lab}</text>`;});
+  el.innerHTML=`<svg width="${Wd}" height="${H}" role="img" aria-label="Ingresos por canal">${g}</svg>`;
+  el.querySelectorAll('.bar').forEach(b=>{const r=rows[+b.dataset.k];
+    b.onpointermove=e=>{const bb=el.getBoundingClientRect();tip(el,`<b>${r.c.n}</b><div><span>Ingresos</span><span>${S2(r.ing)}</span></div><div><span>Del total</span><span>${tot?(r.ing/tot*100).toFixed(1):0} %</span></div>`,e.clientX-bb.left,e.clientY-bb.top)};
+    b.onpointerleave=()=>hide(el)});
+}
+
+function table(){
+  const rows=CH.map((c,i)=>({i,c,a:agg(st.from,st.to,j=>j===i)})).filter(r=>sel(r.i));
+  const f=(a)=>({ctr:dv(a.cl,a.imp),cpc:a.inv>0?dv(a.inv,a.cl):null,cpa:a.inv>0?dv(a.inv,a.cv):null,roas:a.inv>0?dv(a.ing,a.inv):null});
+  const cell=(v,fmt)=>v==null?'<td title="Sin inversión">—</td>':`<td>${fmt(v)}</td>`;
+  let h=`<thead><tr><th>Canal</th><th>Clics</th><th>CTR</th><th>CPC</th><th>CPA</th><th>ROAS</th></tr></thead><tbody>`;
+  rows.forEach(r=>{const k=f(r.a);h+=`<tr><td style="--c:${r.c.c}"><i></i>${r.c.n}</td><td>${n0(r.a.cl)}</td><td>${pc(k.ctr)}</td>${cell(k.cpc,S2)}${cell(k.cpa,S2)}${cell(k.roas,v=>v.toFixed(2))}</tr>`});
+  const all=agg(st.from,st.to,sel), pd=agg(st.from,st.to,paidSel), kp=f(pd), ka=f(all);
+  h+=`<tr class="tot"><td>Total</td><td>${n0(all.cl)}</td><td>${pc(ka.ctr)}</td>${cell(kp.cpc,S2)}${cell(kp.cpa,S2)}${cell(kp.roas,v=>v.toFixed(2))}</tr></tbody>`;
+  $('tbl').innerHTML=h;
+  $('tnote').textContent='CTR = clics / impresiones (en Email, impresiones = correos entregados). CPC, CPA y ROAS se calculan solo con inversión, es decir Google Ads y Meta Ads: en Orgánico y Email la inversión es 0 y se muestran con "—". La fila Total usa solo los canales pagados seleccionados.';
+}
+
+function render(){cards();line();bars();table();}
+sync();render();
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{line();bars()},120)});
+</script>
+
+</body></html>
